@@ -1,0 +1,706 @@
+
+/* ==========================================
+   CAMPUSFIND - PROFESSIONAL WEBSITE DESIGN
+========================================== */
+
+/* 1. General Styling */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #F8FAFC;
+    color: #172554;
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+    font-family: inherit;
+}
+
+
+/* 2. Navigation Bar */
+
+header {
+    background-color: #172554;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.12);
+}
+
+.navbar {
+    max-width: 1400px;
+    min-height: 85px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 6%;
+    gap: 25px;
+}
+
+.logo {
+    font-size: 29px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: -1px;
+    white-space: nowrap;
+}
+
+.logo span {
+    color: #60A5FA;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    gap: 30px;
+}
+
+.nav-links a {
+    color: #E2E8F0;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    color: #60A5FA;
+}
+
+.nav-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nav-buttons a {
+    padding: 10px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: bold;
+    transition: 0.3s;
+    white-space: nowrap;
+}
+
+.login-btn {
+    color: #FFFFFF;
+    border: 1px solid #94A3B8;
+}
+
+.login-btn:hover {
+    background-color: #334155;
+}
+
+.signup-btn {
+    background-color: #2563EB;
+    color: #FFFFFF;
+}
+
+.signup-btn:hover {
+    background-color: #1D4ED8;
+}
+
+.admin-btn {
+    background-color: #FFFFFF;
+    color: #172554;
+}
+
+.admin-btn:hover {
+    background-color: #DBEAFE;
+}
+
+
+/* 3. Hero Section */
+
+.hero {
+    min-height: 490px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 85px 20px;
+    background: linear-gradient(135deg, #DBEAFE, #EFF6FF, #F8FAFC);
+}
+
+.hero-content {
+    max-width: 850px;
+}
+
+.hero-tag {
+    display: inline-block;
+    color: #2563EB;
+    background-color: #FFFFFF;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.2px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-size: 53px;
+    line-height: 1.25;
+    margin-bottom: 20px;
+    color: #172554;
+}
+
+.hero h1 span {
+    color: #2563EB;
+    display: block;
+}
+
+.hero p {
+    font-size: 17px;
+    color: #475569;
+    line-height: 1.9;
+    margin-bottom: 30px;
+}
+
+.hero-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.hero-buttons a {
+    padding: 14px 25px;
+    border-radius: 7px;
+    font-weight: bold;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.lost-btn {
+    background-color: #2563EB;
+    color: #FFFFFF;
+}
+
+.found-btn {
+    background-color: #16A34A;
+    color: #FFFFFF;
+}
+
+.lost-btn:hover,
+.found-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+.hero-note {
+    color: #64748B;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+
+/* 4. Search Section */
+
+.search-section {
+    text-align: center;
+    padding: 65px 20px;
+    background-color: #FFFFFF;
+}
+
+.search-section h2 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.search-section p {
+    color: #64748B;
+    margin-bottom: 25px;
+}
+
+.search-box {
+    display: flex;
+    max-width: 620px;
+    margin: auto;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.search-box input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #CBD5E1;
+    border-radius: 7px 0 0 7px;
+    outline: none;
+    font-size: 14px;
+}
+
+.search-box input:focus {
+    border-color: #2563EB;
+}
+
+.search-box button {
+    padding: 15px 25px;
+    border: none;
+    background-color: #2563EB;
+    color: #FFFFFF;
+    font-weight: bold;
+    border-radius: 0 7px 7px 0;
+    cursor: pointer;
+}
+
+.search-box button:hover {
+    background-color: #1D4ED8;
+}
+
+
+/* 5. Recently Reported Items */
+
+.items-section {
+    padding: 75px 7%;
+    text-align: center;
+}
+
+.section-heading > span,
+.about-content > span {
+    color: #2563EB;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.items-section h2 {
+    font-size: 32px;
+    margin: 8px 0;
+}
+
+.section-description {
+    color: #64748B;
+    margin-bottom: 38px;
+}
+
+.items-container {
+    max-width: 1250px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.item-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    overflow: hidden;
+    text-align: left;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    transition: 0.3s;
+}
+
+.item-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.09);
+}
+
+.item-image img {
+    display: block;
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+}
+
+.item-info {
+    padding: 21px;
+}
+
+.item-info h3 {
+    font-size: 20px;
+    margin: 13px 0;
+    color: #172554;
+}
+
+.item-info p {
+    color: #64748B;
+    margin-bottom: 9px;
+    font-size: 13px;
+}
+
+.lost-label,
+.found-label {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.lost-label {
+    background-color: #FEE2E2;
+    color: #DC2626;
+}
+
+.found-label {
+    background-color: #DCFCE7;
+    color: #16A34A;
+}
+
+.details-btn {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 10px 17px;
+    border-radius: 6px;
+    background-color: #2563EB;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.details-btn:hover {
+    background-color: #1D4ED8;
+}
+
+
+/* 6. About Section */
+
+.about-section {
+    padding: 75px 15%;
+    text-align: center;
+    background-color: #EFF6FF;
+}
+
+.about-content {
+    max-width: 850px;
+    margin: auto;
+}
+
+.about-section h2 {
+    font-size: 32px;
+    margin: 10px 0 20px;
+}
+
+.about-section p {
+    color: #475569;
+    line-height: 2;
+    font-size: 15px;
+}
+
+
+/* 7. Footer */
+
+footer {
+    background-color: #172554;
+    color: #FFFFFF;
+    text-align: center;
+    padding: 45px 20px 25px;
+}
+
+.footer-content {
+    max-width: 900px;
+    margin: auto;
+}
+
+footer h3 {
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+footer h3 span {
+    color: #60A5FA;
+}
+
+footer p {
+    color: #CBD5E1;
+    margin-bottom: 12px;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin: 25px 0;
+}
+
+.footer-links a {
+    color: #CBD5E1;
+    font-size: 13px;
+}
+
+.footer-links a:hover {
+    color: #60A5FA;
+}
+
+footer .copyright {
+    border-top: 1px solid #334155;
+    padding-top: 20px;
+    margin-top: 20px;
+    font-size: 12px;
+}
+
+
+/* 8. Login and Signup Forms */
+
+.form-container {
+    width: 90%;
+    max-width: 480px;
+    margin: 55px auto;
+    padding: 35px;
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
+}
+
+.wide-form {
+    max-width: 650px;
+}
+
+.form-container h1 {
+    text-align: center;
+    font-size: 30px;
+    color: #172554;
+    margin-bottom: 10px;
+}
+
+.form-container > p {
+    text-align: center;
+    color: #64748B;
+    margin-bottom: 25px;
+}
+
+.form-container form {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-container form label {
+    font-weight: bold;
+    color: #172554;
+    margin: 12px 0 7px;
+}
+
+.form-container input,
+.form-container select,
+.form-container textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    font-size: 15px;
+    outline: none;
+    background-color: #FFFFFF;
+}
+
+.form-container input:focus,
+.form-container select:focus,
+.form-container textarea:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 2px #DBEAFE;
+}
+
+.form-container textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+
+/* 9. Remember Me and Forgot Password */
+
+.form-extra {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0;
+    font-size: 13px;
+}
+
+.form-extra .remember {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.form-extra input {
+    width: auto;
+}
+
+.form-extra a {
+    color: #2563EB;
+}
+
+.form-bottom {
+    margin-top: 22px;
+    text-align: center;
+    color: #64748B;
+}
+
+.form-bottom a {
+    color: #2563EB;
+    font-weight: bold;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 22px;
+    color: #2563EB;
+    font-weight: bold;
+}
+
+
+/* 10. Main Buttons */
+
+.main-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 6px;
+    background-color: #2563EB;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.main-btn:hover {
+    background-color: #1D4ED8;
+}
+
+
+/* 11. Item Details Page */
+
+.details-image {
+    display: block;
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+.wide-form > p {
+    text-align: left;
+    margin: 12px 0;
+    line-height: 1.7;
+}
+
+
+/* 12. Responsive Design */
+
+@media (max-width: 1050px) {
+
+    .navbar {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .nav-links {
+        gap: 20px;
+    }
+
+    .nav-buttons {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 850px) {
+
+    .items-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hero h1 {
+        font-size: 43px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .navbar {
+        flex-direction: column;
+        padding: 18px 15px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .nav-links a {
+        font-size: 13px;
+    }
+
+    .nav-buttons {
+        width: 100%;
+    }
+
+    .nav-buttons a {
+        flex: 1;
+        text-align: center;
+        padding: 10px 8px;
+        font-size: 11px;
+    }
+
+    .hero {
+        padding: 65px 20px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .hero p {
+        font-size: 14px;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+    }
+
+    .items-container {
+        grid-template-columns: 1fr;
+    }
+
+    .items-section h2,
+    .about-section h2 {
+        font-size: 26px;
+    }
+
+    .about-section {
+        padding: 50px 20px;
+    }
+
+    .search-box button {
+        padding: 13px 15px;
+    }
+
+    .form-container {
+        padding: 22px;
+    }
+
+    .form-extra {
+        flex-wrap: wrap;
+    }
+
+    .footer-links {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+}

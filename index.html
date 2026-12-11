@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusFind - Lost & Found System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header>
+        <nav class="navbar">
+
+            <a href="index.html" class="logo">
+                Campus<span>Find</span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#items">Lost Items</a></li>
+                <li><a href="#items">Found Items</a></li>
+                <li><a href="my-reports.html">My Reports</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+
+            <div class="nav-buttons">
+                <a href="login.html" class="login-btn">Login</a>
+                <a href="signup.html" class="signup-btn">Sign Up</a>
+                <a href="admin-login.html" class="admin-btn">Admin Login</a>
+            </div>
+
+        </nav>
+    </header>
+
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+
+            <span class="hero-tag">UNIVERSITY LOST & FOUND PLATFORM</span>
+
+            <h1>
+                Lost Something?
+                <span>Find It Here!</span>
+            </h1>
+
+            <p>
+                CampusFind helps university students report and
+                recover lost items easily within the campus.
+                Connect with students and get your belongings back.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="report-lost.html" class="lost-btn">
+                    Report Lost Item
+                </a>
+
+                <a href="report-found.html" class="found-btn">
+                    Report Found Item
+                </a>
+            </div>
+
+            <div class="hero-note">
+                A smarter way to reconnect students with their belongings.
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Search Section -->
+    <section class="search-section">
+
+        <h2>Find Your Lost Item</h2>
+
+        <p>Search for items reported by students.</p>
+
+        <div class="search-box">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search item name..."
+            >
+
+            <button id="searchButton" type="button">Search</button>
+
+        </div>
+
+    </section>
+
+
+    <!-- Recently Reported Items -->
+    <section class="items-section" id="items">
+
+        <div class="section-heading">
+            <span>RECENT REPORTS</span>
+
+            <h2>Recently Reported Items</h2>
+
+            <p class="section-description">
+                Check out the latest lost and found items on campus.
+            </p>
+        </div>
+
+        <!-- Items will load dynamically from MongoDB -->
+        <div class="items-container" id="itemsContainer">
+
+        </div>
+
+    </section>
+
+
+    <!-- About Section -->
+    <section class="about-section" id="about">
+
+        <div class="about-content">
+
+            <span>ABOUT OUR PLATFORM</span>
+
+            <h2>About CampusFind</h2>
+
+            <p>
+                CampusFind is a university-based Lost and Found System.
+                It allows students to report lost items, submit found
+                items, and connect with the owners of missing belongings.
+                Our goal is to make the recovery process simple,
+                convenient and efficient for everyone on campus.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer>
+
+        <div class="footer-content">
+
+            <h3>Campus<span>Find</span></h3>
+
+            <p>
+                Making lost and found items easier to recover.
+            </p>
+
+            <div class="footer-links">
+                <a href="#home">Home</a>
+                <a href="#items">Items</a>
+                <a href="#about">About</a>
+                <a href="admin-login.html">Admin</a>
+            </div>
+
+            <p class="copyright">
+                © 2026 CampusFind. All Rights Reserved.
+            </p>
+
+        </div>
+
+    </footer>
+
+
+    <script src="script.js"></script>
+
+</body>
+</html>

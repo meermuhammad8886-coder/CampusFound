@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Found Item - CampusFind</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="form-container wide-form">
+        <h1>Report Found Item</h1>
+        <p>Help someone recover their missing item.</p>
+
+        <form id="foundItemForm">
+
+            <label>Item Name</label>
+            <input type="text" id="foundName"
+                   placeholder="e.g. Student Notebook" required>
+
+            <label>Category</label>
+            <select id="foundCategory" required>
+                <option value="">Select Category</option>
+                <option>Electronics</option>
+                <option>Accessories</option>
+                <option>Books</option>
+                <option>Stationery</option>
+                <option>Other</option>
+            </select>
+
+            <label>Description</label>
+            <textarea id="foundDescription"
+                      placeholder="Describe the found item..."
+                      required></textarea>
+
+            <label>Found Location</label>
+            <input type="text" id="foundLocation"
+                   placeholder="Where did you find it?" required>
+
+            <label>Date Found</label>
+            <input type="date" id="foundDate" required>
+
+            <label>Owner Email</label>
+            <input type="email" id="foundOwnerEmail"
+                   placeholder="Enter your email address" required>
+
+            <label>Owner Phone Number</label>
+            <input type="tel" id="foundOwnerPhone"
+                   placeholder="Enter your phone number"
+                   pattern="[0-9]{11}" maxlength="11" required>
+
+            <label>Upload Item Image</label>
+            <input type="file" id="foundImage" accept="image/*">
+
+            <button type="submit" class="main-btn">
+                Submit Found Report
+            </button>
+
+        </form>
+
+        <a href="index.html" class="back-link">Back to Home</a>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

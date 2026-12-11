@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Lost Item - CampusFind</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="form-container wide-form">
+        <h1>Report Lost Item</h1>
+        <p>Tell us about the item you have lost.</p>
+
+        <form id="lostItemForm">
+
+            <label>Item Name</label>
+            <input type="text" id="lostName"
+                   placeholder="e.g. Black Wallet" required>
+
+            <label>Category</label>
+            <select id="lostCategory" required>
+                <option value="">Select Category</option>
+                <option>Electronics</option>
+                <option>Accessories</option>
+                <option>Books</option>
+                <option>Stationery</option>
+                <option>Other</option>
+            </select>
+
+            <label>Description</label>
+            <textarea id="lostDescription"
+                      placeholder="Describe your lost item..."
+                      required></textarea>
+
+            <label>Last Seen Location</label>
+            <input type="text" id="lostLocation"
+                   placeholder="e.g. University Library" required>
+
+            <label>Date Lost</label>
+            <input type="date" id="lostDate" required>
+
+            <label>Owner Email</label>
+            <input type="email" id="lostOwnerEmail"
+                   placeholder="Enter your email address" required>
+
+            <label>Owner Phone Number</label>
+            <input type="tel" id="lostOwnerPhone"
+                   placeholder="Enter your phone number"
+                   pattern="[0-9]{11}" maxlength="11" required>
+
+            <label>Upload Item Image</label>
+            <input type="file" id="lostImage" accept="image/*">
+
+            <button type="submit" class="main-btn">
+                Submit Lost Report
+            </button>
+
+        </form>
+
+        <a href="index.html" class="back-link">Back to Home</a>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

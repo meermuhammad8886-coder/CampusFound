@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CampusFind | Admin Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            Campus<span>Find</span>
+        </div>
+
+        <div class="menu-title">MAIN MENU</div>
+
+        <a href="admin.html" class="menu-link active">
+            ▦ Dashboard
+        </a>
+
+        <a href="index.html" class="menu-link">
+            ⌂ View Website
+        </a>
+
+        <div class="sidebar-bottom">
+
+            <div class="menu-title">ACCOUNT</div>
+
+            <a href="index.html" class="menu-link">
+                ↩ Back to Home
+            </a>
+
+            <a href="index.html"
+               class="menu-link"
+               id="adminLogout">
+                Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <!-- Topbar -->
+        <header class="topbar">
+
+            <h3>Admin Dashboard</h3>
+
+            <div class="admin-profile">
+
+                <div class="avatar">A</div>
+
+                <span>Administrator</span>
+
+            </div>
+
+        </header>
+
+
+        <div class="content">
+
+            <!-- Page Heading -->
+            <div class="page-heading">
+
+                <h1>Dashboard Overview</h1>
+
+                <p>
+                    Manage and monitor all lost and found reports.
+                </p>
+
+            </div>
+
+
+            <!-- Dashboard Statistics -->
+            <div class="stats">
+
+                <!-- Total Reports -->
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        TOTAL REPORTED ITEMS
+                    </div>
+
+                    <div class="stat-number" id="totalCount">
+                        0
+                    </div>
+
+                </div>
+
+
+                <!-- Pending Reports -->
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        PENDING REPORTS
+                    </div>
+
+                    <div class="stat-number" id="pendingCount">
+                        0
+                    </div>
+
+                </div>
+
+
+                <!-- Approved Reports -->
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        APPROVED REPORTS
+                    </div>
+
+                    <div class="stat-number" id="approvedCount">
+                        0
+                    </div>
+
+                </div>
+
+
+                <!-- Lost Items -->
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        LOST ITEMS
+                    </div>
+
+                    <div class="stat-number" id="lostCount">
+                        0
+                    </div>
+
+                </div>
+
+
+                <!-- Found Items -->
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        FOUND ITEMS
+                    </div>
+
+                    <div class="stat-number" id="foundCount">
+                        0
+                    </div>
+
+                </div>
+
+
+                <!-- Resolved Items -->
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        RESOLVED ITEMS
+                    </div>
+
+                    <div class="stat-number" id="resolvedCount">
+                        0
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Reported Items Section -->
+            <section class="items-section">
+
+                <div class="section-header">
+
+                    <h2>Reported Items</h2>
+
+                    <p>
+                        View, search and manage all submitted reports.
+                    </p>
+
+                </div>
+
+
+                <!-- Toolbar -->
+                <div class="toolbar">
+
+                    <!-- Filters -->
+                    <div class="filters">
+
+                        <button class="filter-btn active"
+                                data-filter="All">
+                            All Items
+                        </button>
+
+                        <button class="filter-btn"
+                                data-filter="Lost">
+                            Lost Items
+                        </button>
+
+                        <button class="filter-btn"
+                                data-filter="Found">
+                            Found Items
+                        </button>
+
+                        <button class="filter-btn"
+                                data-filter="Pending">
+                            Pending
+                        </button>
+
+                        <button class="filter-btn"
+                                data-filter="Approved">
+                            Approved
+                        </button>
+
+                        <button class="filter-btn"
+                                data-filter="Resolved">
+                            Resolved
+                        </button>
+
+                    </div>
+
+
+                    <!-- Search -->
+                    <div class="search-box">
+
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Search items..."
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- Items loaded from MongoDB -->
+                <div id="adminItems"></div>
+
+            </section>
+
+        </div>
+
+
+        <!-- Footer -->
+        <footer class="footer">
+
+            © 2026 CampusFind. All Rights Reserved.
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- JavaScript Files -->
+<script src="script.js" defer></script>
+
+<script src="admin.js" defer></script>
+
+</body>
+</html>
