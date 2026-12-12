@@ -1,16 +1,54 @@
+
 // ==========================================
 // CAMPUSFIND - COMPLETE BACKEND SERVER
 // ==========================================
+
 
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+const nodemailer = require("nodemailer");
 require("dotenv").config();
 
 const Item = require("./models/Item");
 const User = require("./models/User");
+// ==========================================
+// PASSWORD RESET TOKEN MODEL
+// ==========================================
+
+const PasswordResetTokenSchema = new mongoose.Schema({
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+        index: true
+    },
+
+    tokenHash: {
+        type: String,
+        required: true,
+        unique: true
+    },
+
+    expiresAt: {
+        type: Date,
+        required: true
+    }
+
+}, { timestamps: true });
+
+// Automatically remove expired reset records
+PasswordResetTokenSchema.index(
+    { expiresAt: 1 },
+    { expireAfterSeconds: 0 }
+);
+
+const PasswordResetToken =
+    mongoose.models.PasswordResetToken ||
+    mongoose.model("PasswordResetToken", PasswordResetTokenSchema);
 
 const app = express();
 
@@ -71,7 +109,7 @@ function adminOnly(req, res, next) {
 function studentOnly(req, res, next) {
     if (req.user.role !== "user") {
         return res.status(403).json({
-            message: "Student account required."
+            message: "Student access required."
         });
     }
 
@@ -129,56 +167,81 @@ app.get("/", (req, res) => {
 
 // ==========================================
 // 6. STUDENT SIGNUP
+// DUPLICATE EMAIL AND SAP ID CHECKING
 // ==========================================
 
 app.post("/api/auth/signup", async (req, res) => {
     try {
-        const {
-            fullName,
-            email,
-            studentId,
-            password
-        } = req.body;
+        const fullName = String(req.body.fullName || "").trim();
+        const email = String(req.body.email || "").trim().toLowerCase();
+        const studentId = String(req.body.studentId || "").trim();
+        const password = String(req.body.password || "");
 
-        if (!fullName || !email || !studentId || !password) {
+        if (!fullName) {
             return res.status(400).json({
-                message: "All signup fields are required."
+                message: "Please enter your full name."
             });
         }
 
-        if (String(password).length < 6) {
+        if (!email) {
+            return res.status(400).json({
+                message: "Please enter your email address."
+            });
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({
+                message: "Please enter a valid email address."
+            });
+        }
+
+        if (!studentId) {
+            return res.status(400).json({
+                message: "Please enter your SAP ID."
+            });
+        }
+
+        if (!password) {
+            return res.status(400).json({
+                message: "Please enter your password."
+            });
+        }
+
+        if (password.length < 6) {
             return res.status(400).json({
                 message: "Password must contain at least 6 characters."
             });
         }
 
-        const normalizedEmail = String(email).trim().toLowerCase();
-        const normalizedStudentId = String(studentId).trim();
+        // Check duplicate email
+        const existingEmail = await User.findOne({ email });
 
-        const existingUser = await User.findOne({
-            $or: [
-                { email: normalizedEmail },
-                { studentId: normalizedStudentId }
-            ]
-        });
-
-        if (existingUser) {
+        if (existingEmail) {
             return res.status(409).json({
-                message: "Email or Student ID already registered."
+                message: "This email is already registered. Please use another email."
+            });
+        }
+
+        // Check duplicate SAP ID
+        const existingStudentId = await User.findOne({ studentId });
+
+        if (existingStudentId) {
+            return res.status(409).json({
+                message: "This SAP ID is already registered. Please use another SAP ID."
             });
         }
 
         const passwordHash = await bcrypt.hash(password, 12);
 
         const user = await User.create({
-            fullName: String(fullName).trim(),
-            email: normalizedEmail,
-            studentId: normalizedStudentId,
+            fullName,
+            email,
+            studentId,
             passwordHash,
             role: "user"
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             message: "Account created successfully! Please login.",
             user: {
                 id: user._id,
@@ -193,13 +256,243 @@ app.post("/api/auth/signup", async (req, res) => {
         console.log("Signup Error:", error);
 
         if (error.code === 11000) {
+            const duplicateField = Object.keys(error.keyPattern || {})[0];
+
+            if (duplicateField === "email") {
+                return res.status(409).json({
+                    message: "This email is already registered. Please use another email."
+                });
+            }
+
+            if (duplicateField === "studentId") {
+                return res.status(409).json({
+                    message: "This SAP ID is already registered. Please use another SAP ID."
+                });
+            }
+
             return res.status(409).json({
-                message: "Email or Student ID already registered."
+                message: "This email or SAP ID is already registered."
             });
         }
 
+        return res.status(500).json({
+            message: "Signup failed. Please try again."
+        });
+    }
+});
+// ==========================================
+// FORGOT PASSWORD - SEND RESET EMAIL
+// ==========================================
+
+app.post("/api/auth/forgot-password", async (req, res) => {
+    try {
+        const email = String(req.body.email || "")
+            .trim()
+            .toLowerCase();
+
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({
+                message: "Please enter a valid email address."
+            });
+        }
+
+        const emailUser = process.env.EMAIL_USER;
+        const emailPassword = process.env.EMAIL_APP_PASSWORD;
+
+        if (!emailUser || !emailPassword) {
+            return res.status(503).json({
+                message: "Email service is not configured. Check backend/.env."
+            });
+        }
+
+        // Find registered student
+        const user = await User.findOne({
+            email: email,
+            role: "user"
+        });
+
+        // Do not reveal whether email exists
+        if (!user) {
+            return res.json({
+                message: "If an account with that email exists, a password reset link has been sent."
+            });
+        }
+
+        // Remove previous reset links for this user
+        await PasswordResetToken.deleteMany({
+            userId: user._id
+        });
+
+        // Generate secure random token
+        const rawToken = crypto.randomBytes(32).toString("hex");
+
+        // Store only the token hash
+        const tokenHash = crypto
+            .createHash("sha256")
+            .update(rawToken)
+            .digest("hex");
+
+        await PasswordResetToken.create({
+            userId: user._id,
+            tokenHash,
+            expiresAt: new Date(Date.now() + 15 * 60 * 1000)
+        });
+
+        const frontendUrl = (
+            process.env.FRONTEND_URL || "http://127.0.0.1:8080"
+        ).replace(/\/$/, "");
+
+        const resetUrl =
+            `${frontendUrl}/reset-password.html?token=${rawToken}`;
+
+        const transporter = nodemailer.createTransport({
+            service: "gmail",
+            auth: {
+                user: emailUser,
+                pass: emailPassword
+            }
+        });
+
+        try {
+            await transporter.sendMail({
+                from: `CampusFind <${emailUser}>`,
+                to: user.email,
+                subject: "CampusFind Password Reset",
+
+                text: `Reset your CampusFind password within 15 minutes: ${resetUrl}`,
+
+                html: `
+                    <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px">
+                        <h2 style="color:#1d4ed8">
+                            CampusFind Password Reset
+                        </h2>
+
+                        <p>We received a request to reset your password.</p>
+
+                        <p>
+                            This link expires in
+                            <strong>15 minutes</strong>.
+                        </p>
+
+                        <p style="margin:25px 0">
+                            <a href="${resetUrl}"
+                               style="background:#2563eb;color:white;padding:12px 20px;border-radius:6px;text-decoration:none">
+                                Reset Password
+                            </a>
+                        </p>
+
+                        <p>If the button does not work, open this link:</p>
+
+                        <p style="word-break:break-all">
+                            ${resetUrl}
+                        </p>
+
+                        <p>If you did not request this, ignore this email.</p>
+                    </div>
+                `
+            });
+
+        } catch (mailError) {
+            await PasswordResetToken.deleteMany({
+                userId: user._id
+            });
+
+            console.error("Email Error:", mailError.message);
+
+            return res.status(502).json({
+                message: "Could not send reset email. Check Gmail settings."
+            });
+        }
+
+        res.json({
+            message: "If an account with that email exists, a password reset link has been sent. Check your inbox and spam folder."
+        });
+
+    } catch (error) {
+        console.error("Forgot Password Error:", error);
+
         res.status(500).json({
-            message: "Signup failed."
+            message: "Unable to process password reset request."
+        });
+    }
+});
+
+
+// ==========================================
+// RESET PASSWORD - SAVE NEW PASSWORD
+// ==========================================
+
+app.post("/api/auth/reset-password", async (req, res) => {
+    try {
+        const token = String(req.body.token || "").trim();
+        const newPassword = String(req.body.newPassword || "");
+
+        if (!token) {
+            return res.status(400).json({
+                message: "Reset token is missing. Request a new link."
+            });
+        }
+
+        if (!newPassword) {
+            return res.status(400).json({
+                message: "Please enter your new password."
+            });
+        }
+
+        if (newPassword.length < 6) {
+            return res.status(400).json({
+                message: "Password must contain at least 6 characters."
+            });
+        }
+
+        // Hash the received token to find its database record
+        const tokenHash = crypto
+            .createHash("sha256")
+            .update(token)
+            .digest("hex");
+
+        const resetRecord = await PasswordResetToken.findOne({
+            tokenHash,
+            expiresAt: { $gt: new Date() }
+        });
+
+        if (!resetRecord) {
+            return res.status(400).json({
+                message: "Reset link is invalid or expired. Please request a new one."
+            });
+        }
+
+        const user = await User.findById(resetRecord.userId);
+
+        if (!user || user.role !== "user") {
+            await PasswordResetToken.deleteMany({
+                userId: resetRecord.userId
+            });
+
+            return res.status(400).json({
+                message: "Invalid reset link. Please request a new one."
+            });
+        }
+
+        // Save new hashed password
+        user.passwordHash = await bcrypt.hash(newPassword, 12);
+
+        await user.save();
+
+        // Make all reset links for this account unusable
+        await PasswordResetToken.deleteMany({
+            userId: user._id
+        });
+
+        res.json({
+            message: "Password reset successfully! You can now login with your new password."
+        });
+
+    } catch (error) {
+        console.error("Reset Password Error:", error);
+
+        res.status(500).json({
+            message: "Unable to reset your password."
         });
     }
 });
@@ -324,10 +617,9 @@ app.post("/api/auth/admin-login", async (req, res) => {
 
 
 // ==========================================
-// 9. HOMEPAGE: APPROVED ITEMS ONLY
+// 9. HOMEPAGE: APPROVED AND ACTIVE ITEMS
 // ==========================================
 
-// HOMEPAGE: SHOW APPROVED AND ACTIVE ITEMS ONLY
 app.get("/api/items", async (req, res) => {
     try {
         const items = await Item.find({
@@ -358,11 +650,12 @@ app.get("/api/items/:id", async (req, res) => {
                 message: "Invalid item ID."
             });
         }
-const item = await Item.findOne({
-    _id: req.params.id,
-    approvalStatus: "Approved",
-    resolutionStatus: { $ne: "Resolved" }
-});
+
+        const item = await Item.findOne({
+            _id: req.params.id,
+            approvalStatus: "Approved",
+            resolutionStatus: { $ne: "Resolved" }
+        });
 
         if (!item) {
             return res.status(404).json({
@@ -395,13 +688,8 @@ app.post(
             const newItem = new Item({
                 ...req.body,
 
-                // Set owner from verified login token
                 ownerId: req.user.id,
-
-                // New reports always need admin approval
                 approvalStatus: "Pending",
-
-                // New reports start as Active
                 resolutionStatus: "Active"
             });
 
@@ -473,8 +761,6 @@ app.patch(
                     _id: req.params.id,
                     ownerId: req.user.id,
                     approvalStatus: "Approved",
-
-                    // Also allows older reports with no field yet
                     resolutionStatus: {
                         $ne: "Resolved"
                     }
@@ -669,10 +955,11 @@ async function startServer() {
         }
 
         await mongoose.connect(process.env.MONGO_URI);
+
         console.log("MongoDB Host:", mongoose.connection.host);
-console.log("Database Name:", mongoose.connection.name);
-console.log("Total Items:", await Item.countDocuments());
-console.log("Total Users:", await User.countDocuments());
+        console.log("Database Name:", mongoose.connection.name);
+        console.log("Total Items:", await Item.countDocuments());
+        console.log("Total Users:", await User.countDocuments());
 
         console.log("MongoDB Connected Successfully!");
 

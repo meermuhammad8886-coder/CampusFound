@@ -107,17 +107,84 @@ function searchItems() {
 
 /* 4. LOGIN FORM */
 
+
+/* ==========================================
+   STUDENT LOGIN WITH INLINE VALIDATION
+========================================== */
+
 async function loginUser(event) {
     event.preventDefault();
 
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
+    const emailInput = document.getElementById("loginEmail");
+    const passwordInput = document.getElementById("loginPassword");
+
+    const emailError = document.getElementById("loginEmailError");
+    const passwordError = document.getElementById("loginPasswordError");
+
+    // Clear previous errors
+    emailInput.classList.remove("input-error");
+    passwordInput.classList.remove("input-error");
+
+    emailError.textContent = "";
+    passwordError.textContent = "";
+
+    let hasErrors = false;
+    let firstInvalidField = null;
+
+    // Email required
+    if (!emailInput.value.trim()) {
+        emailError.textContent = "Please enter your email address.";
+        emailInput.classList.add("input-error");
+        hasErrors = true;
+        firstInvalidField = emailInput;
+    }
+
+    // Password required
+    if (!passwordInput.value) {
+        passwordError.textContent = "Please enter your password.";
+        passwordInput.classList.add("input-error");
+        hasErrors = true;
+
+        if (!firstInvalidField) {
+            firstInvalidField = passwordInput;
+        }
+    }
+
+    // Email format
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (
+        emailInput.value.trim() &&
+        !emailPattern.test(emailInput.value.trim())
+    ) {
+        emailError.textContent = "Please enter a valid email address.";
+        emailInput.classList.add("input-error");
+        hasErrors = true;
+
+        if (!firstInvalidField) {
+            firstInvalidField = emailInput;
+        }
+    }
+
+    // Stop if fields are empty or invalid
+    if (hasErrors) {
+        firstInvalidField.focus();
+        return;
+    }
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
 
     try {
         const result = await apiRequest("/api/auth/login", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password })
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email,
+                password
+            })
         });
 
         sessionStorage.setItem("campusUserToken", result.token);
@@ -125,40 +192,178 @@ async function loginUser(event) {
 
         alert("Login successful!");
         window.location.href = "index.html";
+
     } catch (error) {
-        alert(error.message || "Login failed. Check your email and password.");
+
+        // Wrong email or password
+        emailInput.classList.add("input-error");
+        passwordInput.classList.add("input-error");
+
+        passwordError.textContent =
+            "Invalid email or password. Please try again.";
     }
 }
 
+
 /* 5. SIGN UP FORM */
+
 
 async function signupUser(event) {
     event.preventDefault();
 
-    const fullName = document.getElementById("fullName").value.trim();
+    const fields = [
+        {
+            id: "fullName",
+            message: "Please enter your full name."
+        },
+        {
+            id: "signupEmail",
+            message: "Please enter your email address."
+        },
+        {
+            id: "studentId",
+            message: "Please enter your SAP ID."
+        },
+        {
+            id: "signupPassword",
+            message: "Please enter your password."
+        },
+        {
+            id: "confirmPassword",
+            message: "Please confirm your password."
+        }
+    ];
+
+    // Clear previous errors
+    function clearErrors() {
+        fields.forEach(function(field) {
+            const input = document.getElementById(field.id);
+            const error = document.getElementById(field.id + "Error");
+
+            input.classList.remove("input-error");
+            error.textContent = "";
+        });
+    }
+
+    // Display error under the relevant field
+    function showError(id, message) {
+        const input = document.getElementById(id);
+        const error = document.getElementById(id + "Error");
+
+        input.classList.add("input-error");
+        error.textContent = message;
+    }
+
+    clearErrors();
+
+    let hasErrors = false;
+    let firstInvalidField = null;
+
+    // Validate all fields together
+    fields.forEach(function(field) {
+        const input = document.getElementById(field.id);
+
+        if (!input.value.trim()) {
+            showError(field.id, field.message);
+            hasErrors = true;
+
+            if (!firstInvalidField) {
+                firstInvalidField = input;
+            }
+        }
+    });
+
+    // Email format
     const email = document.getElementById("signupEmail").value.trim();
-    const studentId = document.getElementById("studentId").value.trim();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (email && !emailPattern.test(email)) {
+        showError("signupEmail", "Please enter a valid email address.");
+        hasErrors = true;
+
+        if (!firstInvalidField) {
+            firstInvalidField = document.getElementById("signupEmail");
+        }
+    }
+
+    // Password length
     const password = document.getElementById("signupPassword").value;
+
+    if (password && password.length < 6) {
+        showError(
+            "signupPassword",
+            "Password must contain at least 6 characters."
+        );
+
+        hasErrors = true;
+
+        if (!firstInvalidField) {
+            firstInvalidField = document.getElementById("signupPassword");
+        }
+    }
+
+    // Password confirmation
     const confirm = document.getElementById("confirmPassword").value;
 
-    if (password !== confirm) {
-        alert("Passwords do not match!");
+    if (password && confirm && password !== confirm) {
+        showError("confirmPassword", "Passwords do not match!");
+        hasErrors = true;
+
+        if (!firstInvalidField) {
+            firstInvalidField = document.getElementById("confirmPassword");
+        }
+    }
+
+    // Stop if any validation error exists
+    if (hasErrors) {
+        firstInvalidField.focus();
         return;
     }
+
+    const fullName = document.getElementById("fullName").value.trim();
+    const studentId = document.getElementById("studentId").value.trim();
 
     try {
         const result = await apiRequest("/api/auth/signup", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ fullName, email, studentId, password })
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                fullName,
+                email,
+                studentId,
+                password
+            })
         });
 
-        alert(result.message || "Account created successfully! Please login.");
+        alert(result.message);
         window.location.href = "login.html";
+
     } catch (error) {
-        alert(error.message || "Account could not be created.");
+        const message = error.message || "Account could not be created.";
+
+        // Show duplicate email error in red
+        if (message.toLowerCase().includes("email")) {
+            showError("signupEmail", message);
+            document.getElementById("signupEmail").focus();
+        }
+
+        // Show duplicate SAP ID error in red
+        else if (
+            message.toLowerCase().includes("sap id") ||
+            message.toLowerCase().includes("student id")
+        ) {
+            showError("studentId", message);
+            document.getElementById("studentId").focus();
+        }
+
+        else {
+            alert(message);
+        }
     }
 }
+
 
 /* 6. SUBMIT LOST ITEM TO MONGODB */
 
@@ -403,6 +608,165 @@ async function displayItemDetails() {
 }
 
 /* 10. RUN WHEN PAGE LOADS */
+// ==========================================
+// FORGOT PASSWORD
+// ==========================================
+
+async function forgotPassword(event) {
+    event.preventDefault();
+
+    const emailInput = document.getElementById("forgotEmail");
+    const emailError = document.getElementById("forgotEmailError");
+    const status = document.getElementById("forgotPasswordStatus");
+
+    emailInput.classList.remove("input-error");
+    emailError.textContent = "";
+    status.textContent = "";
+    status.className = "form-status";
+
+    const email = emailInput.value.trim().toLowerCase();
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!email) {
+        emailError.textContent = "Please enter your registered email.";
+        emailInput.classList.add("input-error");
+        emailInput.focus();
+        return;
+    }
+
+    if (!emailPattern.test(email)) {
+        emailError.textContent = "Please enter a valid email address.";
+        emailInput.classList.add("input-error");
+        emailInput.focus();
+        return;
+    }
+
+    const submitButton = document.getElementById("forgotSubmitButton");
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending...";
+
+    try {
+        const result = await apiRequest("/api/auth/forgot-password", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email })
+        });
+
+        status.textContent = result.message;
+        status.classList.add("success");
+
+    } catch (error) {
+        status.textContent = error.message;
+        status.classList.add("error");
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Send Reset Link";
+    }
+}
+
+
+// ==========================================
+// RESET PASSWORD
+// ==========================================
+
+async function resetPassword(event) {
+    event.preventDefault();
+
+    const passwordInput = document.getElementById("newPassword");
+    const confirmInput = document.getElementById("confirmNewPassword");
+
+    const passwordError = document.getElementById("newPasswordError");
+    const confirmError = document.getElementById("confirmNewPasswordError");
+
+    const status = document.getElementById("resetPasswordStatus");
+
+    const token = new URLSearchParams(window.location.search)
+        .get("token");
+
+    passwordInput.classList.remove("input-error");
+    confirmInput.classList.remove("input-error");
+
+    passwordError.textContent = "";
+    confirmError.textContent = "";
+
+    status.textContent = "";
+    status.className = "form-status";
+
+    if (!token) {
+        status.textContent = "Reset link is missing. Please request a new link.";
+        status.classList.add("error");
+        return;
+    }
+
+    let hasErrors = false;
+
+    if (!passwordInput.value) {
+        passwordError.textContent = "Please enter your new password.";
+        passwordInput.classList.add("input-error");
+        hasErrors = true;
+
+    } else if (passwordInput.value.length < 6) {
+        passwordError.textContent =
+            "Password must contain at least 6 characters.";
+
+        passwordInput.classList.add("input-error");
+        hasErrors = true;
+    }
+
+    if (!confirmInput.value) {
+        confirmError.textContent = "Please confirm your new password.";
+        confirmInput.classList.add("input-error");
+        hasErrors = true;
+
+    } else if (passwordInput.value !== confirmInput.value) {
+        confirmError.textContent = "Passwords do not match.";
+        confirmInput.classList.add("input-error");
+        hasErrors = true;
+    }
+
+    if (hasErrors) return;
+
+    const submitButton = document.getElementById("resetSubmitButton");
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Updating...";
+
+    try {
+        const result = await apiRequest("/api/auth/reset-password", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                token: token,
+                newPassword: passwordInput.value
+            })
+        });
+
+        status.textContent = result.message;
+        status.classList.add("success");
+
+        document.getElementById("resetPasswordForm").reset();
+
+        document.getElementById("backToLoginLink").hidden = false;
+        submitButton.hidden = true;
+
+    } catch (error) {
+        status.textContent = error.message;
+        status.classList.add("error");
+
+    } finally {
+        if (!submitButton.hidden) {
+            submitButton.disabled = false;
+            submitButton.textContent = "Reset Password";
+        }
+    }
+}
 
 document.addEventListener("DOMContentLoaded", function() {
 
@@ -433,13 +797,20 @@ document.addEventListener("DOMContentLoaded", function() {
     if (foundForm) {
         foundForm.addEventListener("submit", submitFoundItem);
     }
+    // Forgot Password Form
+const forgotPasswordForm = document.getElementById("forgotPasswordForm");
 
-    const forgotLink = document.getElementById("forgotPasswordLink");
-    if (forgotLink) {
-        forgotLink.addEventListener("click", function(event) {
-            event.preventDefault();
-            alert("Please contact admin to reset your password.");
-        });
-    }
+if (forgotPasswordForm) {
+    forgotPasswordForm.addEventListener("submit", forgotPassword);
+}
+
+// Reset Password Form
+const resetPasswordForm = document.getElementById("resetPasswordForm");
+
+if (resetPasswordForm) {
+    resetPasswordForm.addEventListener("submit", resetPassword);
+}
+
+   
 
 });

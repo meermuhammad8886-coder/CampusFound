@@ -6,34 +6,60 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign Up - CampusFind</title>
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        #signupForm .field-error {
+            display: none;
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 5px;
+            margin-bottom: 8px;
+        }
+
+        #signupForm input.input-error {
+            border: 1.5px solid #dc2626 !important;
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.10);
+        }
+
+        #signupForm .field-error:not(:empty) {
+            display: block;
+        }
+    </style>
 </head>
+
 <body>
 
     <div class="form-container">
+
         <h1>Create Account</h1>
         <p>Join CampusFind today</p>
 
-        <form id="signupForm">
+        <form id="signupForm" novalidate>
 
-            <label>Full Name</label>
+            <label for="fullName">Full Name</label>
             <input type="text" id="fullName"
-                   placeholder="Enter your full name" required>
+                placeholder="Enter your full name">
+            <small id="fullNameError" class="field-error"></small>
 
-            <label>Email Address</label>
+            <label for="signupEmail">Email Address</label>
             <input type="email" id="signupEmail"
-                   placeholder="Enter your email" required>
+                placeholder="Enter your email">
+            <small id="signupEmailError" class="field-error"></small>
 
-            <label>Student ID</label>
+            <label for="studentId">Student ID / SAP ID</label>
             <input type="text" id="studentId"
-                   placeholder="Enter your student ID" required>
+                placeholder="Enter your student ID / SAP ID">
+            <small id="studentIdError" class="field-error"></small>
 
-            <label>Password</label>
+            <label for="signupPassword">Password</label>
             <input type="password" id="signupPassword"
-                   placeholder="Create password" minlength="6" required>
+                placeholder="Create password">
+            <small id="signupPasswordError" class="field-error"></small>
 
-            <label>Confirm Password</label>
+            <label for="confirmPassword">Confirm Password</label>
             <input type="password" id="confirmPassword"
-                   placeholder="Confirm password" required>
+                placeholder="Confirm password">
+            <small id="confirmPasswordError" class="field-error"></small>
 
             <button type="submit" class="main-btn">
                 Create Account
@@ -47,8 +73,10 @@
         </p>
 
         <a href="index.html" class="back-link">Back to Home</a>
+
     </div>
 
     <script src="script.js"></script>
+
 </body>
 </html>

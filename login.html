@@ -6,32 +6,51 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - CampusFind</title>
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        #loginForm .field-error {
+            display: none;
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 5px;
+            margin-bottom: 8px;
+        }
+
+        #loginForm input.input-error {
+            border: 1.5px solid #dc2626 !important;
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.10);
+        }
+
+        #loginForm .field-error:not(:empty) {
+            display: block;
+        }
+    </style>
 </head>
+
 <body>
 
     <div class="form-container">
-        <h1>Welcome Back!</h1>
+
+        <h1>Welcome Back</h1>
         <p>Login to your CampusFind account</p>
 
-        <form id="loginForm">
+        <form id="loginForm" novalidate>
 
-            <label>Email Address</label>
-            <input type="email" id="loginEmail"
-                placeholder="Enter your email" required>
+            <label for="loginEmail">Email Address</label>
+            <input
+                type="email"
+                id="loginEmail"
+                placeholder="Enter your email"
+            >
+            <small id="loginEmailError" class="field-error"></small>
 
-            <label>Password</label>
-            <input type="password" id="loginPassword"
-                placeholder="Enter your password" required>
-
-            <div class="form-extra">
-                <label class="remember">
-                    <input type="checkbox"> Remember Me
-                </label>
-
-                <a href="#" id="forgotPasswordLink">
-                    Forgot Password?
-                </a>
-            </div>
+            <label for="loginPassword">Password</label>
+            <input
+                type="password"
+                id="loginPassword"
+                placeholder="Enter your password"
+            >
+            <small id="loginPasswordError" class="field-error"></small>
 
             <button type="submit" class="main-btn">
                 Login
@@ -44,68 +63,15 @@
             <a href="signup.html">Sign Up</a>
         </p>
 
-        <a href="index.html" class="back-link">
-            Back to Home
-        </a>
+        <p class="form-bottom">
+           <a href="forgot-password.html">Forgot Password?</a>
+        </p>
+
+        <a href="index.html" class="back-link">Back to Home</a>
+
     </div>
 
-    <script>
-        document.getElementById("loginForm")
-            .addEventListener("submit", async function(event) {
-
-                event.preventDefault();
-
-                const email = document.getElementById("loginEmail").value.trim();
-                const password = document.getElementById("loginPassword").value;
-
-                try {
-                    const response = await fetch(
-                        "http://localhost:5000/api/auth/login",
-                        {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json"
-                            },
-                            body: JSON.stringify({
-                                email: email,
-                                password: password
-                            })
-                        }
-                    );
-
-                    const result = await response.json();
-
-                    if (!response.ok) {
-                        alert(result.message || "Login failed.");
-                        return;
-                    }
-
-                    sessionStorage.setItem(
-                        "campusUserToken",
-                        result.token
-                    );
-
-                    sessionStorage.setItem(
-                        "campusUser",
-                        JSON.stringify(result.user)
-                    );
-
-                    alert("Login successful!");
-
-                    window.location.href = "index.html";
-
-                } catch (error) {
-                    alert("Backend connection failed. Check your server.");
-                    console.error(error);
-                }
-            });
-
-        document.getElementById("forgotPasswordLink")
-            .addEventListener("click", function(event) {
-                event.preventDefault();
-                alert("Please contact admin to reset your password.");
-            });
-    </script>
+    <script src="script.js"></script>
 
 </body>
 </html>
